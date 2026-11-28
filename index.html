@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070e27">
+  <meta name="description" content="SignBridge is a student-built project exploring two-way communication between signing and speaking people.">
+  <title>SignBridge — Bridging two-way communication</title>
+  <style>
+    :root { color-scheme: dark; --base:oklch(15% .045 265); --surface:oklch(20% .052 265); --surface-high:oklch(25% .056 265); --ink:oklch(97% .012 240); --muted:oklch(76% .025 240); --cyan:oklch(82% .12 205); --mint:oklch(86% .095 175); --line:rgb(255 255 255 / .13); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--base); color:var(--ink); font:17px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:inherit; }
+    a:focus-visible { outline:3px solid var(--cyan); outline-offset:4px; }
+    .wrap { width:min(1160px,calc(100% - 40px)); margin:auto; }
+    .skip { position:absolute; top:-80px; left:16px; padding:10px 16px; background:var(--surface-high); z-index:10; }
+    .skip:focus { top:12px; }
+    header { background:rgb(7 14 39 / .9); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; backdrop-filter:blur(18px); }
+    nav { min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { font-weight:800; letter-spacing:-.04em; font-size:1.45rem; text-decoration:none; }
+    .brand span, .accent { color:var(--cyan); }
+    .navlinks { display:flex; flex-wrap:wrap; gap:22px; align-items:center; }
+    .navlinks a { font-size:.94rem; text-decoration:none; font-weight:650; }
+    .navlinks a:hover, .textlink:hover { text-decoration:underline; }
+    .hero { min-height:calc(100dvh - 78px); display:flex; align-items:center; padding:85px 0; overflow:hidden; background:radial-gradient(circle at 75% 42% in oklch, oklch(31% .10 240 / .48), transparent 43%),linear-gradient(145deg in oklch,var(--base),oklch(18% .075 278)); }
+    .hero .wrap { position:relative; }
+    .hero-inner { max-width:760px; position:relative; z-index:1; }
+    .orbit { position:absolute; right:-5%; top:50%; width:min(43vw,500px); aspect-ratio:1; transform:translateY(-50%); border:1px solid rgb(100 210 244 / .18); border-radius:50%; box-shadow:0 0 0 42px rgb(80 180 230 / .035),0 0 0 95px rgb(80 180 230 / .025); pointer-events:none; }
+    .orbit:before,.orbit:after { content:""; position:absolute; inset:16%; border:1px solid rgb(100 210 244 / .18); border-radius:50%; transform:rotate(55deg) scaleX(.48); }
+    .orbit:after { transform:rotate(-48deg) scaleX(.48); }
+    .eyebrow { text-transform:uppercase; letter-spacing:.16em; color:var(--mint); font-size:.78rem; font-weight:800; }
+    h1,h2,h3 { line-height:1.12; letter-spacing:-.045em; margin:0; }
+    h1 { font-size:clamp(3.25rem,8vw,6.3rem); margin:19px 0 25px; }
+    h2 { font-size:clamp(2.15rem,5vw,3.6rem); margin:12px 0 20px; }
+    h3 { font-size:1.32rem; margin-bottom:10px; }
+    .lead { max-width:680px; font-size:clamp(1.13rem,2.2vw,1.42rem); color:var(--muted); margin:0 0 32px; }
+    .actions { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+    .button { display:inline-flex; min-height:49px; align-items:center; justify-content:center; padding:11px 21px; border-radius:12px; background:var(--cyan); color:var(--base); text-decoration:none; font-weight:750; }
+    .button:hover { background:var(--mint); }
+    .button.secondary { background:rgb(255 255 255 / .06); color:var(--ink); border:1px solid var(--line); }
+    .button.secondary:hover { background:rgb(255 255 255 / .12); }
+    .note { margin-top:28px; font-size:.91rem; color:var(--muted); }
+    section { padding:96px 0; scroll-margin-top:78px; }
+    .section-intro { max-width:710px; color:var(--muted); margin:0 0 33px; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .card { padding:30px; border:1px solid var(--line); border-radius:24px; background:var(--surface-high); }
+    .card p { color:var(--muted); margin:0; }
+    .number { display:block; color:var(--cyan); font-size:.83rem; font-weight:800; letter-spacing:.12em; margin-bottom:18px; }
+    .tint { background:var(--surface); }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:8vw; align-items:start; }
+    .split p { margin-top:0; color:var(--muted); }
+    .callout { padding:31px; border-left:5px solid var(--cyan); background:var(--surface-high); border-radius:0 16px 16px 0; }
+    .callout p { margin:0; }
+    .pipeline { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:32px; }
+    .step { padding:18px; border:1px solid var(--line); border-radius:20px; background:var(--surface-high); }
+    .step strong { display:block; line-height:1.3; margin-bottom:7px; }
+    .step small { display:block; color:var(--muted); line-height:1.5; }
+    .team { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; margin-top:32px; }
+    .person { padding:22px; background:var(--surface-high); border:1px solid var(--line); border-radius:22px; }
+    .person strong { display:block; line-height:1.35; }
+    .person span { display:block; font-size:.9rem; color:var(--muted); margin-top:9px; line-height:1.45; }
+    .demo { background:linear-gradient(110deg in oklch,oklch(20% .08 260),oklch(26% .08 210)); }
+    .demo p { color:var(--muted); max-width:680px; }
+    footer { padding:55px 0; border-top:1px solid var(--line); }
+    footer .wrap { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+    footer p { margin:5px 0; color:var(--muted); font-size:.92rem; }
+    .textlink { color:var(--cyan); font-weight:750; text-underline-offset:3px; }
+    @media (max-width:950px) { .team { grid-template-columns:repeat(2,minmax(0,1fr)); } .pipeline { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:750px) { .navlinks { gap:12px; } .navlinks a { font-size:.84rem; } .grid,.split { grid-template-columns:1fr; } .orbit { opacity:.35; right:-45%; width:90vw; } section { padding:68px 0; } }
+    @media (max-width:550px) { .pipeline,.team { grid-template-columns:1fr; } .navlinks a:nth-child(1),.navlinks a:nth-child(2),.navlinks a:nth-child(3) { display:none; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav class="wrap" aria-label="Main navigation">
+      <a class="brand" href="#top">Sign<span>Bridge</span></a>
+      <div class="navlinks">
+        <a href="#about">About</a><a href="#approach">How it works</a><a href="#team">Team</a><a href="#demo">Demo</a><a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero" id="top">
+      <div class="wrap"><div class="orbit" aria-hidden="true"></div><div class="hero-inner">
+        <div class="eyebrow">Team Haalandandgang · NUS Year 1</div>
+        <h1>Bridging <span class="accent">two-way</span> communication.</h1>
+        <p class="lead">SignBridge explores how signing and speaking people can communicate more easily, using camera-based sign recognition alongside speech and text tools.</p>
+        <div class="actions">
+          <a class="button" href="#demo">Explore the demo <span aria-hidden="true">&nbsp;↗</span></a>
+          <a class="button secondary" href="#contact">Get in touch</a>
+        </div>
+        <p class="note">A student-built prototype, designed to learn from real feedback.</p>
+      </div></div>
+    </div>
+
+    <section id="about" aria-labelledby="about-heading">
+      <div class="wrap split">
+        <div><div class="eyebrow">Our purpose</div><h2 id="about-heading">More ways to understand each other.</h2></div>
+        <div>
+          <p>We are five Year 1 NUS students building SignBridge to explore communication between Deaf and hearing people. Our starting point is a prototype that recognises individual American Sign Language (ASL) signs and supports a two-person conversation flow.</p>
+          <p>Our aim is to empower people to communicate, support learning, and improve accessibility in everyday settings. We want feedback from Deaf people, educators, and organisations to guide what comes next.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tint" id="approach" aria-labelledby="approach-heading">
+      <div class="wrap">
+        <div class="eyebrow">Why we built this</div>
+        <h2 id="approach-heading">Communication should go both ways.</h2>
+        <p class="section-intro">Our research pointed us toward a two-way experience: recognising signs for hearing participants while making speech available as text for signing participants. We are exploring how to make that exchange useful and respectful.</p>
+        <div class="grid">
+          <article class="card"><span class="number">01 / SIGN</span><h3>From sign to word</h3><p>The camera tracks a signer, extracts body and hand landmarks, and offers possible ASL words for a signed gesture.</p></article>
+          <article class="card"><span class="number">02 / SPEECH</span><h3>From speech to text</h3><p>Speech-to-text helps make the hearing participant's words available to read during a conversation.</p></article>
+          <article class="card"><span class="number">03 / FEEDBACK</span><h3>From prototype to practice</h3><p>We are testing the speed, accuracy, clarity, and usefulness of this experience with real people.</p></article>
+        </div>
+        <div class="pipeline" aria-label="Sign recognition process">
+          <div class="step"><strong>Camera</strong><small>Captures the signer</small></div>
+          <div class="step"><strong>Tracking</strong><small>Keeps attention on one person</small></div>
+          <div class="step"><strong>Landmarks</strong><small>Maps visible body and hand points</small></div>
+          <div class="step"><strong>Classifier</strong><small>Suggests possible ASL words</small></div>
+          <div class="step"><strong>Conversation</strong><small>Shows the result to both people</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="today-heading">
+      <div class="wrap split">
+        <div><div class="eyebrow">Where we are today</div><h2 id="today-heading">Starting with ASL. Learning as we go.</h2></div>
+        <div>
+          <p>The current demo recognises signs from a limited ASL vocabulary. We are working on the response time and accuracy of individual words before expanding the experience.</p>
+          <div class="callout"><p><strong>Current scope:</strong> SignBridge does not yet recognise Singapore Sign Language (SgSL) or provide reliable live interpretation of full conversations. It does not replace a qualified interpreter.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tint" id="team" aria-labelledby="team-heading">
+      <div class="wrap">
+        <div class="eyebrow">Who we are</div>
+        <h2 id="team-heading">Meet the team behind SignBridge.</h2>
+        <p class="section-intro">Five Year 1 NUS students bringing together frontend, backend, computer vision, and conversation design.</p>
+        <div class="team">
+          <div class="person"><strong>Esther Gabriella</strong><span>3D skeleton view, classifier, and segmentation</span></div>
+          <div class="person"><strong>Nguyen Cong Minh Hoang</strong><span>Sentence assembly, confidence checks, and repair</span></div>
+          <div class="person"><strong>Harold Chang Jia Hong</strong><span>Subject tracking, MediaPipe, speech-to-text, and text-to-speech</span></div>
+          <div class="person"><strong>William Edward Sugiharto</strong><span>Integration, WebSocket, and GlossLattice</span></div>
+          <div class="person"><strong>Kezmond Lee Jun Yaw</strong><span>Tracking state, normalisation, and presentation</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo" id="demo" aria-labelledby="demo-heading">
+      <div class="wrap">
+        <div class="eyebrow">See it in action</div>
+        <h2 id="demo-heading">Explore the SignBridge demo.</h2>
+        <p>Try the current ASL prototype and tell us what feels helpful, confusing, or too slow. Your feedback can shape what we improve next.</p>
+        <a class="button" href="https://signbridge-frontend-beautified-production.up.railway.app/" target="_blank" rel="noopener noreferrer">Open demo <span aria-hidden="true">&nbsp;↗</span></a>
+        <p class="note">The demo opens in a new tab. Camera access may be requested for sign recognition.</p>
+      </div>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-heading">
+      <div class="wrap split">
+        <div><div class="eyebrow">Contact &amp; project</div><h2 id="contact-heading">Help us build with better understanding.</h2></div>
+        <div>
+          <p>We would welcome conversations with Deaf community members, ASL and SgSL educators, accessibility advocates, and teams exploring more inclusive communication.</p>
+          <p>Contact the team through <a class="textlink" href="https://www.linkedin.com/in/esther-gabriella-27b2111b4" target="_blank" rel="noopener noreferrer">Esther on LinkedIn <span aria-hidden="true">↗</span></a>, or explore our <a class="textlink" href="https://github.com/Haludd/SimplyNext" target="_blank" rel="noopener noreferrer">project repository <span aria-hidden="true">↗</span></a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><div><strong>SignBridge</strong><p>Communication starts with understanding.</p></div><p>Created by Year 1 NUS students · Singapore</p></div></footer>
+</body>
+</html>
